@@ -100,7 +100,13 @@
         "Link inválido ou decisão não informada.";
     }
 
-    async function registrarDecisao(decisao) {
+    async function registrarDecisao(decisao) 
+      if (decisao !== parametros.get("decisao")) 
+      {
+        alert("Decisão inválida.");
+        return;
+      }
+      {
       if (!token || token.length !== 30) {
         alert("Link inválido ou token não informado.");
         return;
