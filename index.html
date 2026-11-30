@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FINSPG - Decisão</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 35px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 3px 15px rgba(0,0,0,.10);
+      width: 85%;
+      max-width: 380px;
+    }
+
+    h2 {
+      color: #263238;
+      margin-bottom: 30px;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      margin: 10px 0;
+      border: 0;
+      border-radius: 7px;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .aprovar { background: #218838; }
+    .reprovar { background: #c82333; }
+
+    #mensagem {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #333;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>FINSPG - Decisão</h2>
+
+    <button class="aprovar" id="btnAprovar"
+      onclick="registrarDecisao('A')">
+      APROVAR
+    </button>
+
+    <button class="reprovar" id="btnReprovar"
+      onclick="registrarDecisao('R')">
+      REPROVAR
+    </button>
+
+    <div id="mensagem"></div>
+  </div>
+
+  <script>
+    const URL_FUNCAO =
+      "https://qtgrputyscbkmiwwvynf.supabase.co/functions/v1/receber-decisao";
+
+    const parametros = new URLSearchParams(window.location.search);
+    const token = parametros.get("token");
+
+    async function registrarDecisao(decisao) {
+      if (!token || token.length !== 30) {
+        alert("Link inválido ou token não informado.");
+        return;
+      }
+
+      const acao = decisao === "A" ? "APROVAR" : "REPROVAR";
+
+      if (!confirm("Confirma a decisão de " + acao + "?")) {
+        return;
+      }
+
+      document.getElementById("btnAprovar").disabled = true;
+      document.getElementById("btnReprovar").disabled = true;
+      document.getElementById("mensagem").innerText =
+        "Registrando decisão...";
+
+      try {
+        const resposta = await fetch(URL_FUNCAO, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            token: token,
+            decisao: decisao,
+            observacao: null
+          })
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(
+            resultado.mensagem ||
+            resultado.erro ||
+            resultado.error ||
+            "Não foi possível registrar a decisão."
+          );
+        }
+
+        document.getElementById("mensagem").innerText =
+          "Decisão registrada com sucesso!";
+
+      } catch (erro) {
+        document.getElementById("mensagem").innerText =
+          erro.message;
+
+        document.getElementById("btnAprovar").disabled = false;
+        document.getElementById("btnReprovar").disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
