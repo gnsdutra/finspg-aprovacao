@@ -49,55 +49,84 @@
       cursor: not-allowed;
     }
 
-    .aprovar { background: #218838; }
-    .reprovar { background: #c82333; }
+    .aprovar {
+      background: #218838;
+    }
+
+    .reprovar {
+      background: #c82333;
+    }
 
     #mensagem {
       margin-top: 20px;
       font-size: 14px;
       color: #333;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      text-align: left;
     }
   </style>
 </head>
 
 <body>
+
   <div class="container">
+
     <h2>FINSPG - Decisão</h2>
 
-    <button class="aprovar" id="btnAprovar"
+    <button
+      class="aprovar"
+      id="btnAprovar"
       onclick="registrarDecisao('A')">
       APROVAR
     </button>
 
-    <button class="reprovar" id="btnReprovar"
+    <button
+      class="reprovar"
+      id="btnReprovar"
       onclick="registrarDecisao('R')">
       REPROVAR
     </button>
 
     <div id="mensagem"></div>
+
   </div>
 
   <script>
+
+    // Endereco da Edge Function Supabase
     const URL_FUNCAO =
       "https://qtgrputyscbkmiwwvynf.supabase.co/functions/v1/quick-responder";
 
-    const parametros = new URLSearchParams(window.location.search);
+    // Ler parametros do link
+    const parametros =
+      new URLSearchParams(window.location.search);
 
     const token = parametros.get("token");
     const decisao = parametros.get("decisao");
 
-    const btnAprovar = document.getElementById("btnAprovar");
-    const btnReprovar = document.getElementById("btnReprovar");
-    const mensagem = document.getElementById("mensagem");
+    // Elementos da pagina
+    const btnAprovar =
+      document.getElementById("btnAprovar");
 
-    // Validar os parametros do link
-    if (!token || token.length !== 30 ||
-        !["A", "R"].includes(decisao)) {
+    const btnReprovar =
+      document.getElementById("btnReprovar");
+
+    const mensagem =
+      document.getElementById("mensagem");
+
+    // Validar parametros recebidos
+    if (
+      !token ||
+      token.length !== 30 ||
+      !["A", "R"].includes(decisao)
+    ) {
 
       btnAprovar.style.display = "none";
       btnReprovar.style.display = "none";
 
-      mensagem.innerText = "Link inválido ou expirado.";
+      mensagem.innerText =
+        "Link inválido ou expirado.";
 
     } else if (decisao === "A") {
 
@@ -106,72 +135,111 @@
     } else {
 
       btnAprovar.style.display = "none";
+
     }
 
     // Registrar decisao
     async function registrarDecisao(decisaoBotao) {
+
+      // Validar decisao
       if (decisaoBotao !== decisao) {
+
         alert("Decisão inválida.");
         return;
+
       }
 
+      // Validar token
       if (!token || token.length !== 30) {
+
         alert("Token inválido.");
         return;
+
       }
 
-      const acao = decisaoBotao === "A" ? "APROVAR" : "REPROVAR";
+      const acao =
+        decisaoBotao === "A"
+          ? "APROVAR"
+          : "REPROVAR";
 
+      // Confirmar decisao
       if (!confirm("Confirma a decisão de " + acao + "?")) {
         return;
       }
 
+      // Bloquear botoes durante processamento
       btnAprovar.disabled = true;
       btnReprovar.disabled = true;
 
-      mensagem.innerText = "Registrando decisão...";
+      mensagem.innerText =
+        "Registrando decisão...";
 
       try {
 
+        // Enviar decisao ao Supabase
         const resposta = await fetch(URL_FUNCAO, {
+
           method: "POST",
+
           headers: {
             "Content-Type": "application/json"
           },
+
           body: JSON.stringify({
             token: token,
             decisao: decisaoBotao,
             observacao: null
           })
+
         });
 
+        // Capturar resposta completa
         const textoResposta = await resposta.text();
 
         let resultado = {};
 
         try {
-        resultado = JSON.parse(textoResposta);
+
+          resultado = JSON.parse(textoResposta);
+
         } catch (e) {
-        resultado = { detalhe: textoResposta };
+
+          resultado = {
+            detalhe: textoResposta
+          };
+
         }
 
+        // Verificar erro retornado pelo Supabase
         if (!resposta.ok) {
-        throw new Error(
-         JSON.stringify(resultado, null, 2)
-        );
-      }
 
+          throw new Error(
+            JSON.stringify(resultado, null, 2)
+          );
+
+        }
+
+        // Exibir sucesso
         mensagem.innerText =
+          resultado.mensagem ||
           "Decisão registrada com sucesso!";
 
       } catch (erro) {
 
-        mensagem.innerText = erro.message;
+        // Exibir erro detalhado
+        mensagem.innerText =
+          "ERRO AO REGISTRAR DECISÃO:\n" +
+          erro.message;
 
+        // Liberar botoes para nova tentativa
         btnAprovar.disabled = false;
         btnReprovar.disabled = false;
+
       }
+
     }
+
   </script>
+
 </body>
 </html>
