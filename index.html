@@ -145,16 +145,21 @@
           })
         });
 
-        const resultado = await resposta.json();
+        const textoResposta = await resposta.text();
+
+        let resultado = {};
+
+        try {
+        resultado = JSON.parse(textoResposta);
+        } catch (e) {
+        resultado = { detalhe: textoResposta };
+        }
 
         if (!resposta.ok) {
-          throw new Error(
-            resultado.mensagem ||
-            resultado.erro ||
-            resultado.error ||
-            "Não foi possível registrar a decisão."
-          );
-        }
+        throw new Error(
+         JSON.stringify(resultado, null, 2)
+        );
+      }
 
         mensagem.innerText =
           "Decisão registrada com sucesso!";
