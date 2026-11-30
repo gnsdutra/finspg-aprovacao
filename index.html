@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FINSPG - Decisão</title>
+
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -78,7 +79,7 @@
 
   <script>
     const URL_FUNCAO =
-    "https://qtgrputyscbkmiwwvynf.supabase.co/functions/v1/quick-responder";
+      "https://qtgrputyscbkmiwwvynf.supabase.co/functions/v1/quick-responder";
 
     const parametros = new URLSearchParams(window.location.search);
 
@@ -87,43 +88,52 @@
 
     const btnAprovar = document.getElementById("btnAprovar");
     const btnReprovar = document.getElementById("btnReprovar");
+    const mensagem = document.getElementById("mensagem");
 
-    if (decisao === "A") {
-      btnReprovar.style.display = "none";
-    } else if (decisao === "R") {
+    // Validar os parametros do link
+    if (!token || token.length !== 30 ||
+        !["A", "R"].includes(decisao)) {
+
       btnAprovar.style.display = "none";
+      btnReprovar.style.display = "none";
+
+      mensagem.innerText = "Link inválido ou expirado.";
+
+    } else if (decisao === "A") {
+
+      btnReprovar.style.display = "none";
+
     } else {
-      btnAprovar.style.display = "none";
-      btnReprovar.style.display = "none";
 
-      document.getElementById("mensagem").innerText =
-        "Link inválido ou decisão não informada.";
+      btnAprovar.style.display = "none";
     }
 
-    async function registrarDecisao(decisao) 
-      if (decisao !== parametros.get("decisao")) 
-      {
+    // Registrar decisao
+    async function registrarDecisao(decisaoBotao) {
+
+      if (decisaoBotao !== decisao) {
         alert("Decisão inválida.");
         return;
       }
-      {
+
       if (!token || token.length !== 30) {
-        alert("Link inválido ou token não informado.");
+        alert("Token inválido.");
         return;
       }
 
-      const acao = decisao === "A" ? "APROVAR" : "REPROVAR";
+      const acao = decisaoBotao === "A" ? "APROVAR" : "REPROVAR";
 
       if (!confirm("Confirma a decisão de " + acao + "?")) {
         return;
       }
 
-      document.getElementById("btnAprovar").disabled = true;
-      document.getElementById("btnReprovar").disabled = true;
-      document.getElementById("mensagem").innerText =
-        "Registrando decisão...";
+      btnAprovar.disabled = true;
+      btnReprovar.disabled = true;
+
+      mensagem.innerText = "Registrando decisão...";
 
       try {
+
         const resposta = await fetch(URL_FUNCAO, {
           method: "POST",
           headers: {
@@ -131,7 +141,7 @@
           },
           body: JSON.stringify({
             token: token,
-            decisao: decisao,
+            decisao: decisaoBotao,
             observacao: null
           })
         });
@@ -147,15 +157,15 @@
           );
         }
 
-        document.getElementById("mensagem").innerText =
+        mensagem.innerText =
           "Decisão registrada com sucesso!";
 
       } catch (erro) {
-        document.getElementById("mensagem").innerText =
-          erro.message;
 
-        document.getElementById("btnAprovar").disabled = false;
-        document.getElementById("btnReprovar").disabled = false;
+        mensagem.innerText = erro.message;
+
+        btnAprovar.disabled = false;
+        btnReprovar.disabled = false;
       }
     }
   </script>
