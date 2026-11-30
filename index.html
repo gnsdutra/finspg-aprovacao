@@ -81,7 +81,24 @@
     "https://qtgrputyscbkmiwwvynf.supabase.co/functions/v1/quick-responder";
 
     const parametros = new URLSearchParams(window.location.search);
+
     const token = parametros.get("token");
+    const decisao = parametros.get("decisao");
+
+    const btnAprovar = document.getElementById("btnAprovar");
+    const btnReprovar = document.getElementById("btnReprovar");
+
+    if (decisao === "A") {
+      btnReprovar.style.display = "none";
+    } else if (decisao === "R") {
+      btnAprovar.style.display = "none";
+    } else {
+      btnAprovar.style.display = "none";
+      btnReprovar.style.display = "none";
+
+      document.getElementById("mensagem").innerText =
+        "Link inválido ou decisão não informada.";
+    }
 
     async function registrarDecisao(decisao) {
       if (!token || token.length !== 30) {
